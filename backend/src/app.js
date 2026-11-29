@@ -17,7 +17,11 @@ app.use(
     allowedHeaders: ["Content-Type", "x-session-id"],
   })
 );
-app.use(morgan("dev"));
+
+// Journal des requêtes désactivé pendant les tests
+if (process.env.NODE_ENV !== "test") {
+  app.use(morgan("dev"));
+}
 
 // Le webhook Stripe doit recevoir le corps BRUT : cette route est déclarée avant express.json()
 app.post(
