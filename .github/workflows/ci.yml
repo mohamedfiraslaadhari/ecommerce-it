@@ -1,0 +1,82 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    name: Tests backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+        working-directory: backend
+
+      - name: Lancer les tests (Jest et Supertest)
+        run: npm test
+        working-directory: backend
+
+  frontend-tests:
+    name: Tests et build frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+        working-directory: frontend
+
+      - name: Lancer les tests (Vitest et Testing Library)
+        run: npm test
+        working-directory: frontend
+
+      - name: Construire le frontend
+        run: npm run build
+        working-directory: frontend
+
+  docker-build:
+    name: Images Docker
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-tests]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construire l'image du backend
+        run: docker build -t ecommerce-backend ./backend
+
+      - name: Construire l'image du frontend
+        run: docker build -t ecommerce-frontend ./frontend
+
+  deploy:
+    name: Déploiement
+    runs-on: ubuntu-latest
+    needs: [docker-build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Déclencher le déploiement du backend sur Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Secret RENDER_DEPLOY_HOOK_URL absent : déploiement ignoré"
+          else
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+            echo "Déploiement Render déclenché"
+          fi
