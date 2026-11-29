@@ -10,10 +10,13 @@ const { handleStripeWebhook } = require("./controllers/webhookController");
 
 const app = express();
 
+// Adresse du frontend autorisée (on retire les "/" en trop à la fin)
+const allowedOrigin = (process.env.CLIENT_URL || "http://localhost:5173").replace(/\/+$/, "");
+
 app.use(helmet());
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: allowedOrigin,
     allowedHeaders: ["Content-Type", "x-session-id"],
   })
 );
