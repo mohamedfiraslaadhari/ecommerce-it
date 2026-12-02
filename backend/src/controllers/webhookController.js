@@ -1,4 +1,5 @@
 const Order = require("../models/Order");
+const Product = require("../models/Product");
 const stripe = require("../config/stripe");
 
 const arrondir = (nombre) => Math.round(nombre * 100) / 100;
@@ -15,7 +16,16 @@ const findOrder = async (paymentIntent) => {
   return order;
 };
 
-// Paiement réussi : la commande passe de "pending" à "paid"
+// Retire du stock les quantités vendues (le stock ne descend jamais sous 0)
+const decrementStock = async (order) => {
+  for (const item of order.items || []) {
+    await Product.updateOne({ _id: item.product }, [
+      { $set: { stock: { $max: [0, { $subtract: ["$stock", item.quantity] }] } } },
+    ]);
+  }
+};
+
+// Paiement réussi : la commande passe de "pending" à "paid" et le stock est mis à jour
 const markOrderPaid = async (paymentIntent) => {
   const order = await findOrder(paymentIntent);
 
@@ -40,6 +50,13 @@ const markOrderPaid = async (paymentIntent) => {
   order.status = "paid";
   await order.save();
   console.log(`Commande ${order._id} payée`);
+
+  // Le paiement est déjà enregistré : une erreur de stock ne doit pas faire échouer le webhook
+  try {
+    await decrementStock(order);
+  } catch (error) {
+    console.error(`Webhook : stock non mis à jour pour la commande ${order._id} (${error.message})`);
+  }
 };
 
 // Paiement échoué : la commande passe à "failed" (si elle est encore en attente)
