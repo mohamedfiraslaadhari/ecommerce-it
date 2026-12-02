@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 const Product = require("./models/Product");
 
+// Les images sont des fichiers du frontend (dossier frontend/public/products)
 const products = [
   {
     name: "Laptop Pro 15",
@@ -12,7 +13,7 @@ const products = [
     price: 1299.99,
     category: "Ordinateurs portables",
     stock: 12,
-    image: "https://placehold.co/600x400?text=Laptop+Pro+15",
+    image: "/products/laptop-pro-15.svg",
   },
   {
     name: "UltraBook Air 13",
@@ -20,7 +21,7 @@ const products = [
     price: 899.9,
     category: "Ordinateurs portables",
     stock: 20,
-    image: "https://placehold.co/600x400?text=UltraBook+Air+13",
+    image: "/products/ultrabook-air-13.svg",
   },
   {
     name: "PC Gamer Titan",
@@ -28,7 +29,7 @@ const products = [
     price: 1599,
     category: "PC de bureau",
     stock: 6,
-    image: "https://placehold.co/600x400?text=PC+Gamer+Titan",
+    image: "/products/pc-gamer-titan.svg",
   },
   {
     name: "Mini PC Office",
@@ -36,7 +37,7 @@ const products = [
     price: 399.5,
     category: "PC de bureau",
     stock: 15,
-    image: "https://placehold.co/600x400?text=Mini+PC+Office",
+    image: "/products/mini-pc-office.svg",
   },
   {
     name: "Processeur Ryzen 7 7700X",
@@ -44,7 +45,7 @@ const products = [
     price: 329,
     category: "Composants",
     stock: 25,
-    image: "https://placehold.co/600x400?text=Ryzen+7",
+    image: "/products/processeur-ryzen-7.svg",
   },
   {
     name: "Carte graphique RTX 4060",
@@ -52,7 +53,7 @@ const products = [
     price: 319.99,
     category: "Composants",
     stock: 9,
-    image: "https://placehold.co/600x400?text=RTX+4060",
+    image: "/products/carte-graphique-rtx-4060.svg",
   },
   {
     name: "Écran 27 pouces QHD 144 Hz",
@@ -60,7 +61,7 @@ const products = [
     price: 279.9,
     category: "Écrans",
     stock: 18,
-    image: "https://placehold.co/600x400?text=Ecran+27+QHD",
+    image: "/products/ecran-27-qhd-144hz.svg",
   },
   {
     name: "Écran 24 pouces Full HD",
@@ -68,7 +69,7 @@ const products = [
     price: 139,
     category: "Écrans",
     stock: 30,
-    image: "https://placehold.co/600x400?text=Ecran+24+FHD",
+    image: "/products/ecran-24-full-hd.svg",
   },
   {
     name: "Clavier mécanique RGB",
@@ -76,7 +77,7 @@ const products = [
     price: 79.9,
     category: "Périphériques",
     stock: 40,
-    image: "https://placehold.co/600x400?text=Clavier+RGB",
+    image: "/products/clavier-mecanique-rgb.svg",
   },
   {
     name: "Souris sans fil ergonomique",
@@ -84,7 +85,7 @@ const products = [
     price: 39.9,
     category: "Périphériques",
     stock: 55,
-    image: "https://placehold.co/600x400?text=Souris+sans+fil",
+    image: "/products/souris-sans-fil-ergonomique.svg",
   },
   {
     name: "SSD NVMe 1 To",
@@ -92,7 +93,7 @@ const products = [
     price: 99.9,
     category: "Stockage",
     stock: 35,
-    image: "https://placehold.co/600x400?text=SSD+NVMe+1To",
+    image: "/products/ssd-nvme-1to.svg",
   },
   {
     name: "Routeur Wi-Fi 6",
@@ -100,7 +101,7 @@ const products = [
     price: 89,
     category: "Réseau",
     stock: 22,
-    image: "https://placehold.co/600x400?text=Routeur+Wi-Fi+6",
+    image: "/products/routeur-wifi-6.svg",
   },
 ];
 
