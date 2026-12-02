@@ -36,6 +36,7 @@ export interface Order {
   items: OrderItem[];
   totalAmount: number;
   status: OrderStatus;
+  createdAt?: string;
 }
 
 export interface CheckoutResponse {

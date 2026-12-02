@@ -3,6 +3,7 @@ const request = require("supertest");
 jest.mock("../src/models/Cart", () => ({ findOne: jest.fn() }));
 jest.mock("../src/models/Order", () => ({
   create: jest.fn(),
+  find: jest.fn(),
   findById: jest.fn(),
   findOne: jest.fn(),
 }));
@@ -24,6 +25,13 @@ const routeur = { _id: "p1", name: "Routeur Wi-Fi 6", price: 89, stock: 22 };
 // Simule Cart.findOne(...).populate(...)
 const mockCart = (populated) => {
   Cart.findOne.mockReturnValue({ populate: jest.fn().mockResolvedValue(populated) });
+};
+
+// Simule Order.find(...).sort(...).limit(...)
+const mockFind = (result) => {
+  Order.find.mockReturnValue({
+    sort: jest.fn().mockReturnValue({ limit: jest.fn().mockResolvedValue(result) }),
+  });
 };
 
 beforeEach(() => {
@@ -100,8 +108,9 @@ describe("POST /api/orders/checkout", () => {
         metadata: { orderId: "order123" },
       })
     );
+    // La commande est liée au visiteur grâce à son identifiant de session
     expect(Order.create).toHaveBeenCalledWith(
-      expect.objectContaining({ status: "pending", totalAmount: 178 })
+      expect.objectContaining({ sessionId: SESSION, status: "pending", totalAmount: 178 })
     );
     expect(order.stripePaymentIntentId).toBe("pi_test");
   });
@@ -119,6 +128,41 @@ describe("POST /api/orders/checkout", () => {
 
     expect(res.status).toBe(502);
     expect(order.status).toBe("failed");
+  });
+});
+
+describe("GET /api/orders", () => {
+  test("répond 400 sans en-tête x-session-id", async () => {
+    const res = await request(app).get("/api/orders");
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("En-tête x-session-id manquant");
+  });
+
+  test("renvoie les commandes du visiteur", async () => {
+    mockFind([
+      { _id: "o2", status: "paid", totalAmount: 178 },
+      { _id: "o1", status: "paid", totalAmount: 89 },
+    ]);
+
+    const res = await request(app).get("/api/orders").set("x-session-id", SESSION);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(2);
+    expect(Order.find).toHaveBeenCalledWith(expect.objectContaining({ sessionId: SESSION }));
+  });
+
+  test("répond 500 si la base échoue", async () => {
+    Order.find.mockReturnValue({
+      sort: jest.fn().mockReturnValue({
+        limit: jest.fn().mockRejectedValue(new Error("Base indisponible")),
+      }),
+    });
+
+    const res = await request(app).get("/api/orders").set("x-session-id", SESSION);
+
+    expect(res.status).toBe(500);
+    expect(res.body.message).toBe("Erreur serveur");
   });
 });
 

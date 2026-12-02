@@ -37,6 +37,12 @@ const orderSchema = new mongoose.Schema(
       ref: "User",
       default: null,
     },
+    sessionId: {
+      type: String,
+      trim: true,
+      index: true,
+      default: "",
+    },
     customerEmail: {
       type: String,
       trim: true,

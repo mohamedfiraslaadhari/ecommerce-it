@@ -17,6 +17,9 @@ export default function Header() {
           <NavLink to="/" end className={linkClass}>
             Catalogue
           </NavLink>
+          <NavLink to="/orders" className={linkClass}>
+            Mes commandes
+          </NavLink>
           <NavLink to="/cart" className={linkClass}>
             Panier <span className="badge">{cart.itemCount}</span>
           </NavLink>

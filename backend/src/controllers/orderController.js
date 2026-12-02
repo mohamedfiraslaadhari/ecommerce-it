@@ -4,6 +4,8 @@ const Order = require("../models/Order");
 const stripe = require("../config/stripe");
 
 const CURRENCY = "eur";
+// Une commande "en attente" reste visible 30 minutes (paiement en cours)
+const PENDING_VISIBLE_MS = 30 * 60 * 1000;
 
 const arrondir = (nombre) => Math.round(nombre * 100) / 100;
 const versCentimes = (montant) => Math.round(montant * 100);
@@ -51,6 +53,7 @@ const createCheckout = async (req, res) => {
     );
 
     const order = await Order.create({
+      sessionId,
       customerEmail,
       items: orderItems,
       totalAmount,
@@ -88,6 +91,32 @@ const createCheckout = async (req, res) => {
   }
 };
 
+// GET /api/orders : commandes du visiteur (identifié par x-session-id), les plus récentes d'abord
+const getMyOrders = async (req, res) => {
+  try {
+    const sessionId = (req.header("x-session-id") || "").trim();
+    if (!sessionId) {
+      return res.status(400).json({ message: "En-tête x-session-id manquant" });
+    }
+
+    const recentLimit = new Date(Date.now() - PENDING_VISIBLE_MS);
+
+    const orders = await Order.find({
+      sessionId,
+      $or: [
+        { status: "paid" },
+        { status: "pending", createdAt: { $gte: recentLimit } },
+      ],
+    })
+      .sort({ createdAt: -1 })
+      .limit(50);
+
+    res.json(orders);
+  } catch (error) {
+    res.status(500).json({ message: "Erreur serveur", error: error.message });
+  }
+};
+
 // GET /api/orders/:id : consulter une commande (page de confirmation)
 const getOrderById = async (req, res) => {
   try {
@@ -108,4 +137,4 @@ const getOrderById = async (req, res) => {
   }
 };
 
-module.exports = { createCheckout, getOrderById };
+module.exports = { createCheckout, getMyOrders, getOrderById };

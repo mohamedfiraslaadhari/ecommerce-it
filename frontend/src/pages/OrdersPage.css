@@ -1,0 +1,36 @@
+.orders-note {
+  margin-bottom: 16px;
+}
+
+.order-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-paid {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.status-pending {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.status-failed,
+.status-cancelled {
+  background: #fef3f2;
+  color: #d92d20;
+}

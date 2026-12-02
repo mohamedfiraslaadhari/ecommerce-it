@@ -42,6 +42,11 @@ export const createCheckout = async (customerEmail: string): Promise<CheckoutRes
   return data;
 };
 
+export const fetchMyOrders = async (): Promise<Order[]> => {
+  const { data } = await api.get<Order[]>("/orders");
+  return data;
+};
+
 export const fetchOrder = async (orderId: string): Promise<Order> => {
   const { data } = await api.get<Order>(`/orders/${orderId}`);
   return data;
