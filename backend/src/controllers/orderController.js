@@ -52,8 +52,10 @@ const createCheckout = async (req, res) => {
       orderItems.reduce((total, item) => total + item.price * item.quantity, 0)
     );
 
+    // La commande est liée au visiteur (session) et, s'il est connecté, à son compte
     const order = await Order.create({
       sessionId,
+      user: req.userId || null,
       customerEmail,
       items: orderItems,
       totalAmount,
@@ -91,18 +93,20 @@ const createCheckout = async (req, res) => {
   }
 };
 
-// GET /api/orders : commandes du visiteur (identifié par x-session-id), les plus récentes d'abord
+// GET /api/orders : commandes du compte (si connecté) ou du visiteur (x-session-id), récentes d'abord
 const getMyOrders = async (req, res) => {
   try {
     const sessionId = (req.header("x-session-id") || "").trim();
-    if (!sessionId) {
+
+    if (!req.userId && !sessionId) {
       return res.status(400).json({ message: "En-tête x-session-id manquant" });
     }
 
+    const owner = req.userId ? { user: req.userId } : { sessionId };
     const recentLimit = new Date(Date.now() - PENDING_VISIBLE_MS);
 
     const orders = await Order.find({
-      sessionId,
+      ...owner,
       $or: [
         { status: "paid" },
         { status: "pending", createdAt: { $gte: recentLimit } },

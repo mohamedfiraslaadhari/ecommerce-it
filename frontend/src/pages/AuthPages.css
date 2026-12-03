@@ -1,0 +1,13 @@
+.auth-card {
+  max-width: 440px;
+  margin: 24px auto;
+}
+
+.auth-card h1 {
+  margin-bottom: 16px;
+}
+
+.auth-switch {
+  margin-top: 16px;
+  text-align: center;
+}

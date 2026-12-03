@@ -45,3 +45,15 @@ export interface CheckoutResponse {
   totalAmount: number;
   currency: string;
 }
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+}

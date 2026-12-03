@@ -6,6 +6,7 @@ const morgan = require("morgan");
 const productRoutes = require("./routes/productRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const authRoutes = require("./routes/authRoutes");
 const { handleStripeWebhook } = require("./controllers/webhookController");
 
 const app = express();
@@ -17,7 +18,7 @@ app.use(helmet());
 app.use(
   cors({
     origin: allowedOrigin,
-    allowedHeaders: ["Content-Type", "x-session-id"],
+    allowedHeaders: ["Content-Type", "x-session-id", "Authorization"],
   })
 );
 
@@ -39,6 +40,7 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "API e-commerce opérationnelle" });
 });
 
+app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);

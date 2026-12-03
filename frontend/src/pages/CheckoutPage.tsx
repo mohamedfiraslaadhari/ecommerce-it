@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import PaymentForm from "../components/PaymentForm";
+import { useAuth } from "../hooks/useAuth";
 import { useCart } from "../hooks/useCart";
 import { getErrorMessage } from "../services/api";
 import { createCheckout } from "../services/shopApi";
@@ -15,7 +16,8 @@ const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
 
 export default function CheckoutPage() {
   const { cart, loading } = useCart();
-  const [email, setEmail] = useState("");
+  const { user } = useAuth();
+  const [email, setEmail] = useState(user ? user.email : "");
   const [checkout, setCheckout] = useState<CheckoutResponse | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -82,6 +84,7 @@ export default function CheckoutPage() {
       {!checkout ? (
         <form className="panel" onSubmit={handleSubmit}>
           <h2>Vos informations</h2>
+          {user && <p className="muted">{`Connecté en tant que ${user.name}`}</p>}
           <div className="form-field">
             <label htmlFor="email">Adresse email (pour le reçu)</label>
             <input

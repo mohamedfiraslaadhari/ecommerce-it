@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 import { getErrorMessage } from "../services/api";
 import { fetchMyOrders } from "../services/shopApi";
 import type { Order, OrderStatus } from "../types";
@@ -17,10 +18,13 @@ const formatDate = (value: string): string =>
   new Date(value).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 
 export default function OrdersPage() {
+  const { user } = useAuth();
+  const userId = user ? user.id : null;
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Recharge les commandes quand l'utilisateur se connecte ou se déconnecte
   useEffect(() => {
     let cancelled = false;
 
@@ -41,12 +45,20 @@ export default function OrdersPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [userId]);
 
   return (
     <>
       <h1>Mes commandes</h1>
-      <p className="muted orders-note">Les commandes sont liées à ce navigateur.</p>
+
+      {user ? (
+        <p className="muted orders-note">{`Commandes du compte ${user.email}`}</p>
+      ) : (
+        <p className="muted orders-note">
+          Ces commandes sont liées à ce navigateur. <Link to="/login">Connectez-vous</Link> pour les
+          retrouver sur tous vos appareils.
+        </p>
+      )}
 
       {error && <p className="alert error">{error}</p>}
       {loading && <p>Chargement de vos commandes...</p>}

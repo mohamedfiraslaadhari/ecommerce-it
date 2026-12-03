@@ -1,5 +1,5 @@
 import api from "./api";
-import type { Cart, CheckoutResponse, Order, Product } from "../types";
+import type { AuthResponse, Cart, CheckoutResponse, Order, Product, User } from "../types";
 
 export const fetchProducts = async (
   filters: { category?: string; search?: string } = {}
@@ -50,4 +50,23 @@ export const fetchMyOrders = async (): Promise<Order[]> => {
 export const fetchOrder = async (orderId: string): Promise<Order> => {
   const { data } = await api.get<Order>(`/orders/${orderId}`);
   return data;
+};
+
+export const registerUser = async (
+  name: string,
+  email: string,
+  password: string
+): Promise<AuthResponse> => {
+  const { data } = await api.post<AuthResponse>("/auth/register", { name, email, password });
+  return data;
+};
+
+export const loginUser = async (email: string, password: string): Promise<AuthResponse> => {
+  const { data } = await api.post<AuthResponse>("/auth/login", { email, password });
+  return data;
+};
+
+export const fetchMe = async (): Promise<User> => {
+  const { data } = await api.get<{ user: User }>("/auth/me");
+  return data.user;
 };

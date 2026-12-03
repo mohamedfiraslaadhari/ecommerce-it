@@ -1,6 +1,7 @@
 import { vi } from "vitest";
+import type { AuthContextValue } from "../context/authContext";
 import type { CartContextValue } from "../context/cartContext";
-import type { Cart, CartItem, Product } from "../types";
+import type { Cart, CartItem, Product, User } from "../types";
 
 // Fabriques de fausses données pour les tests
 
@@ -43,5 +44,22 @@ export const makeCartValue = (overrides: Partial<CartContextValue> = {}): CartCo
   removeItem: vi.fn().mockResolvedValue(true),
   clearCart: vi.fn().mockResolvedValue(undefined),
   refreshCart: vi.fn().mockResolvedValue(undefined),
+  ...overrides,
+});
+
+export const makeUser = (overrides: Partial<User> = {}): User => ({
+  id: "u1",
+  name: "Firas",
+  email: "firas@test.com",
+  role: "customer",
+  ...overrides,
+});
+
+// Fausse valeur du contexte d'authentification (visiteur non connecté par défaut)
+export const makeAuthValue = (overrides: Partial<AuthContextValue> = {}): AuthContextValue => ({
+  user: null,
+  login: vi.fn().mockResolvedValue(undefined),
+  register: vi.fn().mockResolvedValue(undefined),
+  logout: vi.fn(),
   ...overrides,
 });

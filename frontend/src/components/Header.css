@@ -1,0 +1,25 @@
+.nav {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.nav-user {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.nav-button {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 0.95rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.nav-button:hover {
+  background: var(--bg);
+  color: var(--text);
+}

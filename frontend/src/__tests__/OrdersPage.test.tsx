@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
+vi.mock("../hooks/useAuth", () => ({ useAuth: vi.fn() }));
 vi.mock("../services/shopApi", () => ({ fetchMyOrders: vi.fn() }));
 
 import OrdersPage from "../pages/OrdersPage";
+import { useAuth } from "../hooks/useAuth";
 import { fetchMyOrders } from "../services/shopApi";
+import { makeAuthValue, makeUser } from "../test/factories";
 import type { Order } from "../types";
 
 const makeOrder = (overrides: Partial<Order> = {}): Order => ({
@@ -27,6 +30,7 @@ const renderPage = () =>
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(useAuth).mockReturnValue(makeAuthValue());
 });
 
 describe("OrdersPage", () => {
@@ -72,5 +76,24 @@ describe("OrdersPage", () => {
     renderPage();
 
     expect(await screen.findByText("Une erreur inattendue est survenue")).toBeInTheDocument();
+  });
+
+  test("invite un visiteur à se connecter pour retrouver ses commandes", async () => {
+    vi.mocked(fetchMyOrders).mockResolvedValue([]);
+
+    renderPage();
+
+    expect(await screen.findByRole("link", { name: "Connectez-vous" })).toBeInTheDocument();
+  });
+
+  test("indique le compte dont les commandes sont affichées", async () => {
+    vi.mocked(useAuth).mockReturnValue(
+      makeAuthValue({ user: makeUser({ email: "firas@test.com" }) })
+    );
+    vi.mocked(fetchMyOrders).mockResolvedValue([makeOrder()]);
+
+    renderPage();
+
+    expect(await screen.findByText("Commandes du compte firas@test.com")).toBeInTheDocument();
   });
 });
